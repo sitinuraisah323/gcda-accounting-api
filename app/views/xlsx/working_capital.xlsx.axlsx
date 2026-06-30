@@ -1,0 +1,108 @@
+wb = xlsx_package.workbook
+
+money_style = wb.styles.add_style format_code: '[$Rp-421] #,##0;[RED]-[$Rp-421] #,##0', :sz => 10,
+                                  :alignment => { :horizontal => :right, :vertical => :center, :wrap_text => true},
+                                  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+item_style = wb.styles.add_style :sz => 10,  :font_name => 'Arial',
+                                 :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+                                 border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+date_style = wb.styles.add_style format_code: 'DD/MMM/YYYY', :sz => 10, :font_name => 'Courier',
+                                 :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+                                 border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+
+
+wb.styles do |style|
+  project_heading = style.add_style(b: true, sz: 14)
+  heading = style.add_style({
+                              b: true,
+                              alignment: {horizontal: :center, vertical: :center, wrap_text: false},
+                              bg_color: 'd9fffe',
+                              border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+                            })
+  footer = style.add_style({
+                             bg_color: 'ededed',
+                             border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+                           })
+
+  wb.add_worksheet(name: "Cash Book") do |sheet|
+    office_type = case  @current_user.office_type
+                  when 'branch'
+                    'Cabang'
+                  when 'area'
+                    'Area'
+                  when 'region'
+                    'Wilayah'
+                  when 'head'
+                    'HO'
+                  else
+                    'Unit'
+                  end
+    date_lower = params[:q].key?(:created_at_lteq) ? params[:q][:created_at_lteq].to_date : '-'
+    date_upper = params[:q].key?(:created_at_gteq) ? params[:q][:created_at_gteq].to_date : '-'
+    sheet.add_row ["Modal Kerja"]
+    sheet.add_row [office_type, @current_user.office_name]
+    sheet.add_row ['Tanggal: ', date_upper, date_lower]
+    # Add the date this was downloaded
+    sheet.add_row ["Downloaded at", Time.now.strftime("%b %-d, %Y")]
+    # Add a blank row
+    sheet.add_row []
+    # Add a blank row
+    sheet.add_row []
+    # Create the header row
+    sheet.add_row [
+                    "Nomor",
+                    "Tanggal Dibuat",
+                    "Diminta Oleh",
+                    "Dikirim Dari",
+                    "Tipe Mutasi",
+                    "Metode Pengiriman",
+                    "Status",
+                    "Jumlah Dikirim",
+                  ], style: heading
+
+    # Create entries for each ledgers
+    @all_mutations.each_with_index do |mutation, index|
+      status =  case mutation.try(:status)
+                when 'mandating'
+                  'Menunggu Konfirmasi Pengirim'
+                when 'waiting'
+                  'Menunggu Konfirmasi Penerima'
+                when 'done'
+                  'Selesai'
+                else
+                  'Menunggu Persetujuan'
+                end
+      sheet.add_row [
+                      mutation.try(:working_capital).try(:code),
+                      mutation.try(:created_at).to_date,
+                      mutation.try(:receiving_office_name),
+                      mutation.try(:sender_office_name),
+                      mutation.try(:mutation_type) == 'unit_to_unit' ? 'Dari Unit' : 'Dari Pusat',
+                      mutation.try(:transfer_method) == 'direct' ? 'Langsung' : 'Transfer Bank',
+                      status,
+                      mutation.try(:working_capital).try(:amount),
+                    ], style: [
+        item_style,
+        date_style,
+        item_style,
+        item_style,
+        item_style,
+        item_style,
+        item_style,
+        money_style
+      ]
+    end
+    sheet.add_row [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "Jumlah Total Selesai",
+                    @all_mutations.sum(:amount),
+                    "Jumlah Total Waiting",
+                    @all_mutations.where(status: 'waiting').sum(:amount)
+                  ], style: [nil, nil, nil , nil , nil, nil, item_style, money_style,item_style, money_style]
+  end
+end

@@ -1,0 +1,17 @@
+---
+swagger: '2.0'
+info:
+  title: API V1
+  version: v1
+paths: {}
+servers:
+- url: "{defaultHost}"
+  variables:
+    defaultHost:
+      default: http://localhost:3003
+securityDefinitions:
+  Bearer:
+    description: "..."
+    type: apiKey
+    name: Authorization
+    in: header

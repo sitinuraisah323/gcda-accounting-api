@@ -1,0 +1,40 @@
+wb = xlsx_package.workbook
+
+money_style = wb.styles.add_style format_code: '[$Rp-421] #,##0;[RED]-[$Rp-421] #,##0', :sz => 10,
+  :alignment => { :horizontal => :right, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+item_style = wb.styles.add_style :sz => 10,  :font_name => 'Arial',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+bold_style = wb.styles.add_style :sz => 10,  :font_name => 'Arial',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+date_style = wb.styles.add_style format_code: 'DD/MMM/YYYY', :sz => 10, :font_name => 'Courier',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+
+wb.add_worksheet(name: "Laporan Pengeluaran") do |sheet|
+  sheet.add_row ['Laporan Pengeluaran']
+  sheet.add_row []
+  sheet.add_row ["Diunduh pada : ", Time.now.strftime("%b %-d, %Y")]
+  sheet.add_row []
+  sheet.add_row []
+  sheet.add_row ['No', 'Unit', 'Tanggal', 'Bulan', 'Tahun', 'Nama Non Transaksional', 'Uraian', 'Jumlah']
+  @index_setter_service.serialized_records.each_with_index do |non_transactional, idx|
+    row = []
+    row << idx + 1
+    row << non_transactional.object.office_name
+    row << non_transactional.object.created_at.strftime("%d-%m-%Y")
+    row << non_transactional.object.created_at.strftime('%B')
+    row << non_transactional.object.created_at.strftime('%Y')
+    row << non_transactional.coa
+    row << non_transactional.object.description
+    row << non_transactional.object.amount
+    sheet.add_row row, style: [item_style, item_style, item_style, item_style,
+                               item_style, item_style, item_style, money_style]
+  end
+  sheet.add_row []
+  sheet.add_row ['', '', '', '', '', '', 'Jumlah', @index_setter_service.serialized_records.sum(&:amount)],
+                style: [item_style, item_style, item_style, item_style,
+                        item_style, item_style, item_style, money_style]
+end

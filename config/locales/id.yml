@@ -1,0 +1,6 @@
+id:
+  branch: "Kantor Cabang"
+  head: "Kantor Pusat"
+  unit: "Kantor Unit"
+  region: "Kantor Wilayah"
+  area: "Kantor Area"

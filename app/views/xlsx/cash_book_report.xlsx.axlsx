@@ -1,0 +1,70 @@
+wb = xlsx_package.workbook
+
+money_style = wb.styles.add_style format_code: '[$Rp-421] #,##0;[RED]-[$Rp-421] #,##0', :sz => 10, 
+  :alignment => { :horizontal => :right, :vertical => :center, :wrap_text => true}
+item_style = wb.styles.add_style :sz => 10,  :font_name => 'Arial',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true}
+date_style = wb.styles.add_style format_code: 'DD/MMM/YYYY', :sz => 10, :font_name => 'Courier',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true}
+
+wb.styles do |style|
+  project_heading = style.add_style(b: true, sz: 14)
+  heading = style.add_style(b: true)
+
+  wb.add_worksheet(name: "Buku Kas") do |sheet|
+    sheet.add_row ["Buku Kas #{@beginning_cash.try(:office_name)}"], style: project_heading
+    sheet.add_row ["Di Unduh pada: ", Time.now.strftime("%b %-d, %Y")]
+    sheet.add_row []
+
+    sheet.add_row [
+      "No", 
+      "Unit",
+      "Ref Code",
+      "Tanggal",
+      "Bulan",
+      "Tahun",
+      "Uraian",
+      "Penerimaan Kas",
+      "Pengeluaran Kas",
+    ], style: heading
+    
+    # Create entries for each ledgers
+    @ledgers.each_with_index do |ledger_item, index|
+
+      debit = ledger_item.transaction_type == 'debit' ? ledger_item.amount : 0
+      credit = ledger_item.transaction_type == 'credit' ? ledger_item.amount : 0
+
+      sheet.add_row [
+        index + 1,
+        ledger_item.try(:office_name),
+        " #{ledger_item.try(:ref_code)}",
+        ledger_item.try(:created_at),
+        ledger_item.try(:created_at).strftime("%B"),
+        ledger_item.try(:created_at).strftime("%Y"),
+        ledger_item.try(:description),
+        debit,
+        credit
+      ], style: [
+        item_style,
+        item_style,
+        item_style,
+        date_style,
+        item_style,
+        item_style,
+        item_style,
+        money_style,
+        money_style,
+        money_style
+      ]
+    end
+    sheet.add_row []
+    sheet.add_row [
+          "",
+          "",
+          "Jumlah",
+          @ledgers.debit.sum(:amount),
+          @ledgers.credit.sum(:amount),
+          "",
+        ], style: [item_style, item_style, item_style, money_style, money_style, item_style]
+  end
+end

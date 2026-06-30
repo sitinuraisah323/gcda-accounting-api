@@ -1,0 +1,131 @@
+wb = xlsx_package.workbook
+
+money_style = wb.styles.add_style format_code: '[$Rp-421] #,##0;[RED]-[$Rp-421] #,##0', :sz => 10,
+  :alignment => { :horizontal => :right, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+item_style = wb.styles.add_style :sz => 10,  :font_name => 'Arial',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+date_style = wb.styles.add_style format_code: 'DD/MMM/YYYY', :sz => 10, :font_name => 'Courier',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+
+wb.styles do |style|
+  project_heading = style.add_style(b: true, sz: 14)
+  heading = style.add_style({
+    b: true,
+    alignment: {horizontal: :center, vertical: :center, wrap_text: false},
+    bg_color: 'd9fffe',
+    border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+  })
+  footer = style.add_style({
+    bg_color: 'ededed',
+    border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+  })
+
+  @total_credit = 0
+  @total_debit = 0
+  @date_range = "#{params[:q][:publish_date_gteq].to_date.strftime("%b %-d, %Y")} - #{params[:q][:publish_date_lteq].to_date.strftime("%b %-d, %Y")}"
+  wb.add_worksheet(name: "Laporan Jurnal") do |sheet|
+    # Add a title row
+    sheet.add_row ["Laporan Jurnal", @date_range, @current_user.office_name], style: project_heading
+    # Add the date this was downloaded
+    sheet.add_row ["Downloaded at", Time.now.strftime("%b %-d, %Y")]
+    # Add a blank row
+    sheet.add_row []
+    sheet.add_row []
+    sheet.add_row []
+    sheet.add_row []
+    sheet.rows[2].hidden = true
+    sheet.rows[3].hidden = true
+    sheet.rows[4].hidden = true
+    # Create the header row
+    sheet.add_row [
+      "Nama",
+      "Keterangan",
+      "Tanggal",
+      'Detail Entry',
+      '','','','','',''
+    ], style: heading
+    sheet.add_row [
+      '', '', '',
+      'Akun', 'Nama Akun', 'No Dokumen', 'Reff', 'Keterangan', 'Debit', 'Kredit'
+    ], style: heading
+
+    # merge cell
+    sheet.merge_cells('A7:A8')
+    sheet.merge_cells('B7:B8')
+    sheet.merge_cells('C7:C8')
+    sheet.merge_cells('D7:J7')
+    current_row = 9
+    @journals.each_with_index do |journal, index|
+      @total_debit += journal.try(:journal_entries).where(transaction_type: :debit).sum(:amount) || 0
+      @total_credit += journal.try(:journal_entries).where(transaction_type: :credit).sum(:amount) || 0
+
+      row = [
+        journal.try(:name),
+        journal.try(:description),
+        journal.try(:publish_date).strftime("%b %-d, %Y"),
+      ]
+
+      # loop barang jaminan
+      if journal.try(:journal_entries).present?
+        journal.try(:journal_entries).each_with_index do |item, index_item|
+          row_item = row.clone
+          row_item.push(
+            item.try(:account).try(:account_number),
+            item.try(:account).try(:item),
+            item.try(:document_number),
+            item.try(:ref_code),
+            item.try(:description),
+            item.try(:transaction_type) == 'debit' ? item.try(:amount) : 0,
+            item.try(:transaction_type) == 'credit' ? item.try(:amount) : 0,
+          )
+
+          # add row
+          sheet.add_row row_item, style: [
+            item_style, item_style, date_style, item_style, item_style, item_style , item_style, item_style, money_style, money_style
+          ]
+        end
+      else
+        row_item = row.clone
+        row_item.push('-','-','-','-','-','-','-','-')
+        sheet.add_row row_item, style: [
+          item_style, item_style, date_style, item_style, item_style, item_style , item_style, item_style, money_style, money_style
+        ]
+      end
+
+      item_count = journal.try(:journal_entries).present? ? journal.try(:journal_entries).count : 1
+
+      #merge
+      sheet.merge_cells("A#{current_row}:A#{current_row+item_count-1}")
+      sheet.merge_cells("B#{current_row}:B#{current_row+item_count-1}")
+      sheet.merge_cells("C#{current_row}:C#{current_row+item_count-1}")
+      current_row = current_row + item_count
+    end
+
+    sheet.add_row [
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    'Jumlah',
+                    @total_debit,
+                    @total_credit,
+                  ], style: [
+      item_style,
+      item_style,
+      item_style,
+      item_style,
+      item_style,
+      money_style,
+      money_style,
+      heading,
+      money_style,
+      money_style,
+    ]
+  end
+end

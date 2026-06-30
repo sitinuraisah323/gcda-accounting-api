@@ -1,0 +1,235 @@
+wb = xlsx_package.workbook
+
+money_style = wb.styles.add_style format_code: '#,##0;[RED]-#,##0', :sz => 10,
+  :alignment => { :horizontal => :center, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+item_style = wb.styles.add_style :sz => 10,  :font_name => 'Arial',
+  :alignment => { :horizontal => :center, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+unit_style = wb.styles.add_style :sz => 12,  :font_name => 'Arial',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+date_style = wb.styles.add_style format_code: 'DD/MMM/YYYY', :sz => 10, :font_name => 'Courier',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+
+wb.styles do |style|
+  project_heading = style.add_style(b: true, sz: 15)
+
+  heading = style.add_style({
+                            b: true,
+                            alignment: {horizontal: :center, vertical: :center, wrap_text: false},
+                            bg_color: 'd9fffe',
+                            border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+                          })
+
+  footer = style.add_style({
+                            b: true,
+                            bg_color: 'FFFF00',
+                            border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]},
+                            :alignment => { :horizontal => :center, :vertical => :center, :wrap_text => true},
+                          })
+
+  total_today_initial_balance = 0
+  total_closing_balance = 0
+  total_remaining_balance = 0
+  total_cashbook_debit = 0
+  total_cashbook_credit = 0
+  total_transaction_os = 0
+  total_transaction_noa = 0
+  total_dpd_os = 0
+  total_dpd_noa = 0
+  total_pencairan_noa = 0
+  total_pencairan_os = 0
+  total_pelunasan_os = 0
+  total_pelunasan_noa = 0
+  total_presentasi_dpd_os = 0
+  @transaction_count = 0
+  total_installment_noa = 0
+  total_installment_os = 0
+  total_dpd_installment_noa = 0
+  total_dpd_installment_os = 0
+
+  wb.add_worksheet(name: "DPD OS NOA PER Unit") do |sheet|
+    # Add a title row
+    sheet.add_row ["Summary of Units"], style: project_heading
+    # Add the date this was downloaded
+    sheet.add_row ["Downloaded at #{Date.today.to_date.strftime("%b/%d/%Y")}"]
+    # result data by date 
+    sheet.add_row ["Result data at #{@date.to_date.strftime("%b/%d/%Y")}"]
+    # Add a blank row
+    sheet.add_row []
+    sheet.add_row []
+    sheet.add_row []
+    sheet.add_row []
+    #create the header row
+    sheet.add_row [
+      "Unit",
+      "Saldo Awal",
+      "Saldo Akhir",
+      "Saldo Kas",
+      "Penerimaan",
+      "Pengeluaran",
+      "OS Reguler",
+      "NOA Reguler",
+      "Installment OS",
+      "Installment NOA",
+      "Total Pencairan OS",
+      "Total Pencairan NOA",
+      "Total Pelunasan OS",
+      "Total Pelunasan NOA",
+      "Total Installment OS DPD",
+      "Total Installment NOA DPD",
+      "Total OS DPD",
+      "Total NOA DPD",
+    ], style: heading
+
+    # Create the header row
+    @transaction_unit_export.each_with_index do |transaction, index|
+      total_today_initial_balance += transaction.accounting[:cash][:today_initial_balance]
+      total_closing_balance += transaction.accounting[:cash][:closing_balance]
+      total_remaining_balance += transaction.accounting[:cash][:remaining_balance]
+      total_cashbook_debit += transaction.total_cashbook_debit
+      total_cashbook_credit += transaction.total_cashbook_credit
+      if transaction.summary_transaction.count <= 1
+        total_transaction_os += transaction.summary_transaction[0][:regular_total_os] if transaction.summary_transaction[0][:regular_total_os].nil? == false
+        total_transaction_noa += transaction.summary_transaction[0][:regular_total_noa] if transaction.summary_transaction[0][:regular_total_noa].nil? == false
+        total_dpd_os += transaction.summary_transaction[0][:total_dpd_os].to_i if transaction.summary_transaction[0][:total_dpd_os].nil? == false
+        total_dpd_noa += transaction.summary_transaction[0][:total_dpd_noa].to_i if transaction.summary_transaction[0][:total_dpd_noa].nil? == false
+        total_pencairan_os += transaction.summary_transaction[0][:regular_disbursement_os]
+        total_pencairan_noa += transaction.summary_transaction[0][:regular_disbursement_noa]
+        total_pelunasan_os += transaction.summary_transaction[0][:regular_repayment_os]
+        total_pelunasan_noa += transaction.summary_transaction[0][:regular_repayment_noa]
+        total_installment_noa += transaction.summary_transaction[0][:remaining_installment_noa]
+        total_installment_os += transaction.summary_transaction[0][:remaining_installment_os]
+        total_dpd_installment_noa += transaction.summary_transaction[0][:total_dpd_installment_noa]
+        total_dpd_installment_os += transaction.summary_transaction[0][:total_dpd_installment_os]
+        os_reguler = transaction.summary_transaction[0][:regular_total_os] == 0 ? '-' : transaction.summary_transaction[0][:regular_total_os]
+        noa_reguler = transaction.summary_transaction[0][:regular_total_noa] == 0 ? '-' : transaction.summary_transaction[0][:regular_total_noa]
+        dpd_os = transaction.summary_transaction[0][:total_dpd_os].to_i == 0 ? '-' : transaction.summary_transaction[0][:total_dpd_os]
+        dpd_noa = transaction.summary_transaction[0][:total_dpd_noa] == 0 ? '-' : transaction.summary_transaction[0][:total_dpd_noa]
+        disbursement_noa = transaction.summary_transaction[0][:regular_disbursement_noa] == 0 ? '-' : transaction.summary_transaction[0][:regular_disbursement_noa]
+        disbursement_os = transaction.summary_transaction[0][:regular_disbursement_os] == 0 ? '-' : transaction.summary_transaction[0][:regular_disbursement_os]
+        repayment_noa = transaction.summary_transaction[0][:regular_reppayment_noa] == 0 ? '-' : transaction.summary_transaction[0][:regular_repayment_noa]
+        repayment_os = transaction.summary_transaction[0][:regular_repayment_os] == 0 ? '-' : transaction.summary_transaction[0][:regular_repayment_os]
+        installment_noa = transaction.summary_transaction[0][:remaining_installment_noa] == 0 ? '-' : transaction.summary_transaction[0][:remaining_installment_noa]
+        installment_os = transaction.summary_transaction[0][:remaining_installment_os] == 0 ? '-' : transaction.summary_transaction[0][:remaining_installment_os]
+        dpd_installment_noa = transaction.summary_transaction[0][:total_dpd_installment_noa] == 0 ? '-' : transaction.summary_transaction[0][:total_dpd_installment_noa]
+        dpd_installment_os = transaction.summary_transaction[0][:total_dpd_installment_os] == 0 ? '-' : transaction.summary_transaction[0][:total_dpd_installment_os]
+      else
+        total_transaction_os += transaction.summary_transaction[:regular_total_os] if transaction.summary_transaction[:regular_total_os].nil? == false
+        total_transaction_noa += transaction.summary_transaction[:regular_total_noa] if transaction.summary_transaction[:regular_total_noa].nil? == false
+        total_dpd_os += transaction.summary_transaction[:total_dpd_os].to_i if transaction.summary_transaction[:total_dpd_os].nil? == false
+        total_dpd_noa += transaction.summary_transaction[:total_dpd_noa].to_i if transaction.summary_transaction[:total_dpd_noa].nil? == false
+        total_pencairan_os += transaction.summary_transaction[:regular_disbursement_os]
+        total_pencairan_noa += transaction.summary_transaction[:regular_disbursement_noa]
+        total_pelunasan_os += transaction.summary_transaction[:regular_repayment_os]
+        total_pelunasan_noa += transaction.summary_transaction[:regular_repayment_noa]
+        total_installment_noa += transaction.summary_transaction[:remaining_installment_noa]
+        total_installment_os += transaction.summary_transaction[:remaining_installment_os]
+        total_dpd_installment_noa += transaction.summary_transaction[:total_dpd_installment_noa]
+        total_dpd_installment_os += transaction.summary_transaction[:total_dpd_installment_os]
+        os_reguler = transaction.summary_transaction[:regular_total_os] == 0 ? '-' : transaction.summary_transaction[:regular_total_os]
+        noa_reguler = transaction.summary_transaction[:regular_total_noa] == 0 ? '-' : transaction.summary_transaction[:regular_total_noa]
+        dpd_os = transaction.summary_transaction[:total_dpd_os].to_i == 0 ? '-' : transaction.summary_transaction[:total_dpd_os]
+        dpd_noa = transaction.summary_transaction[:total_dpd_noa] == 0 ? '-' : transaction.summary_transaction[:total_dpd_noa]
+        disbursement_noa = transaction.summary_transaction[:regular_disbursement_noa] == 0 ? '-' : transaction.summary_transaction[:regular_disbursement_noa]
+        disbursement_os = transaction.summary_transaction[:regular_disbursement_os] == 0 ? '-' : transaction.summary_transaction[:regular_disbursement_os]
+        repayment_noa = transaction.summary_transaction[:regular_repayment_noa] == 0 ? '-' : transaction.summary_transaction[:regular_repayment_noa]
+        repayment_os = transaction.summary_transaction[:regular_repayment_os] == 0 ? '-' : transaction.summary_transaction[:regular_repayment_os]
+        installment_noa = transaction.summary_transaction[:remaining_installment_noa] == 0 ? '-' : transaction.summary_transaction[:remaining_installment_noa]
+        installment_os = transaction.summary_transaction[:remaining_installment_os] == 0 ? '-' : transaction.summary_transaction[:remaining_installment_os]
+        dpd_installment_noa = transaction.summary_transaction[:total_dpd_installment_noa] == 0 ? '-' : transaction.summary_transaction[:total_dpd_installment_noa]
+        dpd_installment_os = transaction.summary_transaction[:total_dpd_installment_os] == 0 ? '-' : transaction.summary_transaction[:total_dpd_installment_os]
+      end
+      unit = transaction.unit
+      saldo_awal = transaction.accounting[:cash][:today_initial_balance] == 0 ? '-' : transaction.accounting[:cash][:today_initial_balance]
+      saldo_akhir = transaction.accounting[:cash][:closing_balance] == 0 ? '-' : transaction.accounting[:cash][:closing_balance]
+      saldo_kas = transaction.accounting[:cash][:remaining_balance] == 0 ? '-' : transaction.accounting[:cash][:remaining_balance]
+      pemasukan = transaction.total_cashbook_debit == 0 ? '-' : transaction.total_cashbook_debit
+      pengeluaran = transaction.total_cashbook_credit == 0 ? '-' : transaction.total_cashbook_credit
+      sheet.add_row [
+        unit,
+        saldo_awal,
+        saldo_akhir,
+        saldo_kas,
+        pemasukan,
+        pengeluaran,
+        os_reguler,
+        noa_reguler,
+        installment_os,
+        installment_noa,
+        disbursement_os,
+        disbursement_noa,
+        repayment_os,
+        repayment_noa,
+        dpd_installment_os,
+        dpd_installment_noa,
+        dpd_os,
+        dpd_noa,
+      ], style: [
+        unit_style,
+        money_style,
+        money_style,
+        money_style,
+        money_style,
+        money_style,
+        money_style,
+        item_style,
+        money_style,
+        item_style,
+        money_style,
+        item_style,
+        money_style,
+        item_style,
+        money_style,
+        item_style,
+        money_style,
+        item_style
+      ]
+    end
+
+    total_today_initial_balance = total_today_initial_balance == 0 ? '-' : total_today_initial_balance
+    total_closing_balance = total_closing_balance == 0 ? '-' : total_closing_balance
+    total_remaining_balance = total_remaining_balance == 0 ? '-' : total_remaining_balance
+    total_cashbook_debit = total_cashbook_debit == 0 ? '-' : total_cashbook_debit
+    total_cashbook_credit = total_cashbook_credit == 0 ? '-' : total_cashbook_credit
+    total_transaction_os = total_transaction_os == 0 ? '-' : total_transaction_os
+    total_transaction_noa = total_transaction_noa == 0 ? '-' : total_transaction_noa
+    total_dpd_os = total_dpd_os == 0 ? '-' : total_dpd_os
+    total_dpd_noa = total_dpd_noa == 0 ? '-' : total_dpd_noa
+    total_pencairan_os = total_pencairan_os == 0 ? '-' : total_pencairan_os
+    total_pencairan_noa = total_pencairan_noa == 0 ? '-' : total_pencairan_noa
+    total_pelunasan_os = total_pelunasan_os == 0 ? '-' : total_pelunasan_os
+    total_pelunasan_noa = total_pelunasan_noa == 0 ? '-' : total_pelunasan_noa
+    total_installment_noa = total_installment_noa == 0 ? '-' : total_installment_noa
+    total_installment_os = total_installment_os == 0 ? '-' : total_installment_os
+    total_dpd_installment_noa = total_dpd_installment_noa == 0 ? '-' : total_dpd_installment_noa
+    total_dpd_installment_os = total_dpd_installment_os == 0 ? '-' : total_dpd_installment_os
+    
+    sheet.add_row []
+    sheet.add_row ['','Total Saldo Awal', 'Total Saldo Akhir', 'Total Saldo Kas', 'Penerimaan', 'Pengeluaran', 'Total OS Reguler', 'Total NOA Reguler', 'Total Installment OS' , 'Total Installment NOA' ,'Total OS Pencairan', 'Total NOA Pencairan', 'Total OS Pelunasan', 'Total NOA Pelunasan' , 'Total Installment OS DPD', 'Total Installment NOA DPD' , 'Total OS DPD', 'Total NOA DPD'], style: footer
+    sheet.add_row [
+      '', total_today_initial_balance, total_closing_balance, total_remaining_balance, total_cashbook_debit, total_cashbook_credit, total_transaction_os, total_transaction_noa, total_installment_os, total_installment_noa, total_pencairan_os, total_pencairan_noa, total_pelunasan_os, total_pelunasan_noa, total_dpd_installment_os, total_dpd_installment_noa, total_dpd_os, total_dpd_noa
+    ], style: [
+      item_style,
+      money_style,
+      money_style,
+      money_style,
+      money_style,
+      money_style,
+      money_style,
+      item_style,
+      money_style,
+      item_style,
+      money_style,
+      item_style,
+      money_style,
+      item_style,
+      money_style,
+      item_style,
+      money_style,
+      item_style,
+    ]
+  end
+end

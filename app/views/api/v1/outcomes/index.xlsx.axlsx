@@ -1,0 +1,41 @@
+wb = xlsx_package.workbook
+
+money_style = wb.styles.add_style format_code: '[$Rp-421] #,##0;[RED]-[$Rp-421] #,##0', :sz => 10,
+  :alignment => { :horizontal => :right, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+item_style = wb.styles.add_style :sz => 10,  :font_name => 'Arial',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+bold_style = wb.styles.add_style :sz => 10,  :font_name => 'Arial',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+date_style = wb.styles.add_style format_code: 'DD/MMM/YYYY', :sz => 10, :font_name => 'Courier',
+  :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true},
+  border: {style: :thin, color: "000000", edges: [:top, :bottom, :left, :right]}
+
+wb.add_worksheet(name: "Laporan Pengeluaran") do |sheet|
+  sheet.add_row ['Laporan Pengeluaran']
+  sheet.add_row []
+  sheet.add_row ["Diunduh pada : ", Time.now.strftime("%b %-d, %Y")]
+  sheet.add_row []
+  sheet.add_row []
+  sheet.add_row ['No', 'Unit', 'Regional', 'Tanggal', 'Bulan', 'Tahun', 'Uraian', 'Deskripsi', 'Jumlah']
+  @outcomes.each_with_index do |outcome, idx|
+    row = []
+    row << idx + 1
+    row << outcome.office_name
+    row << outcome.regional_name
+    row << outcome.created_at.strftime("%d-%m-%Y")
+    row << outcome.created_at.strftime('%B')
+    row << outcome.created_at.strftime('%Y')
+    row << outcome.description
+    row << outcome.unit_description
+    row << outcome.amount
+    sheet.add_row row, style: [item_style, item_style, item_style, item_style,
+                               item_style, item_style, item_style,item_style, money_style]
+  end
+  sheet.add_row []
+  sheet.add_row ['', '', '', '', '', '','', 'Jumlah', @outcomes.sum(&:amount)],
+                style: [item_style, item_style, item_style, item_style,
+                        item_style, item_style, item_style, item_style, money_style]
+end

@@ -1,0 +1,245 @@
+image: ruby:2.6.4
+options:
+  size: 2x
+definitions:
+  services:
+    docker:
+      memory: 7128
+  caches:
+    bundler: vendor/bundle
+
+pipelines:
+  branches:
+    production:
+      - parallel:
+        - step:
+            name: Dependency Check
+            caches:
+            - bundler
+            script:
+              - echo "This is job for checking dependencies"
+              - gem install bundler
+              - bundle install --path vendor/bundle
+              - echo "Finished checking Dependencies"
+        - step:
+            name: Rubocop Scan
+            caches:
+            - bundler
+            script:
+              - echo "This is job for checking Rubocop"
+              - apt-get update && apt-get install -y curl
+              - gem install bundler
+              - gem install rubocop
+              - bundle install --path vendor/bundle
+              - rubocop --format json --out rubocop_report.json && exit 0
+              - curl -F file=@rubocop_report.json -F channels=$SLACK_CHANNEL -F "initial_comment=Rubocop report for gcore-accounting-api" -F token=$SLACK_API_TOKEN https://slack.com/api/files.upload
+              - echo "Finished checking Rubocop"
+            artifacts:
+              - rubocop_report.json
+        - step:
+            name: Git security scan
+            script:
+              - echo "This job for checking git security"
+              - pipe: atlassian/git-secrets-scan:0.5.1
+        - step:
+            name: Brakeman Scan
+            image: ruby:2.6.4
+            script:
+              - echo "This is job for checking security code"
+              - apt-get update && apt-get install -y curl
+              - gem install bundler
+              - gem install brakeman
+              - brakeman --color -o /dev/stdout -o brakeman_report.json && exit 0
+              - curl -F file=@brakeman_report.json -F channels=$SLACK_CHANNEL -F "initial_comment=Brakeman report for gcore-accounting-api" -F token=$SLACK_API_TOKEN https://slack.com/api/files.upload
+              - echo "Finished checking Brakeman"
+            artifacts:
+              - brakeman_report.json
+      - step:
+          name: Production Deploy
+          trigger: manual
+          caches:
+            - bundler
+          script:
+            - echo "This is job for deploy to production"
+            - gem install bundler
+            - bundle install --path vendor/bundle
+            - bundle exec cap production deploy
+            - echo "Finished deploy to environment production"
+      - step:
+            name: Message to Slack
+            script:
+              - pipe: atlassian/slack-notify:1.1.0
+                variables:
+                  WEBHOOK_URL: $WEBHOOK_URL
+                  MESSAGE: "Succesful deploy $BITBUCKET_REPO_SLUG with branch ($BITBUCKET_BRANCH)"
+      - step:
+          name: Restart puma on production
+          trigger: manual
+          caches:
+            - bundler
+          script:
+            - echo "This is job for restarting puma"
+            - gem install bundler
+            - bundle install --path vendor/bundle
+            - bundle exec cap production puma:restart
+            - echo "Finished restarting puma"
+      - step:
+          name: Rollback deployment on production
+          trigger: manual
+          caches:
+            - bundler
+          script:
+            - echo "This is job for rollback deployment"
+            - gem install bundler
+            - bundle install --path vendor/bundle
+            - bundle exec cap production deploy:rollback
+            - echo "Finished rollback deployment"
+
+    development:
+      - parallel:
+        - step:
+            name: Dependency Check
+            caches:
+            - bundler
+            script:
+              - echo "This is job for checking dependencies"
+              - ruby -v
+              - gem install bundler
+              - bundle install --path vendor/bundle
+              - echo "Finished checking Dependencies"
+        - step:
+            name: Rubocop Scan
+            caches:
+            - bundler
+            script:
+              - echo "This is job for checking Rubocop"
+              - apt-get update && apt-get install -y curl
+              - gem install bundler
+              - gem install rubocop
+              - bundle install --path vendor/bundle
+              - rubocop --format json --out rubocop_report.json && exit 0
+              - curl -F file=@rubocop_report.json -F channels=$SLACK_CHANNEL -F "initial_comment=Rubocop report for gcore-accounting-api" -F token=$SLACK_API_TOKEN https://slack.com/api/files.upload
+              - echo "Finished checking Rubocop"
+            artifacts:
+              - rubocop_report.json
+        - step:
+            name: Git security scan
+            script:
+              - echo This job for checking git security
+              - pipe: atlassian/git-secrets-scan:0.5.1
+        - step:
+            name: Brakeman Scan
+            image: ruby:2.6.4
+            script:
+              - echo "This is job for checking security code"
+              - apt-get update && apt-get install -y curl
+              - gem install bundler
+              - gem install brakeman
+              - brakeman --color -o /dev/stdout -o brakeman_report.json && exit 0
+              - curl -F file=@brakeman_report.json -F channels=$SLACK_CHANNEL -F "initial_comment=Brakeman report for gcore-accounting-api" -F token=$SLACK_API_TOKEN https://slack.com/api/files.upload
+              - echo "Finished checking Brakeman"
+            artifacts:
+              - brakeman_report.json
+      - step:
+          name: Staging Deploy
+          caches:
+            - bundler
+          script:
+            - echo "This is job for deploy to staging"
+            - gem install bundler
+            - bundle install --path vendor/bundle
+            - bundle exec cap staging deploy
+            - echo "This is job for deploy to staging"
+      - step:
+            name: Message to Slack
+            script:
+              - pipe: atlassian/slack-notify:1.1.0
+                variables:
+                  WEBHOOK_URL: $WEBHOOK_URL
+                  MESSAGE: "Succesful deploy $BITBUCKET_REPO_SLUG with branch ($BITBUCKET_BRANCH)"
+      - step:
+          name: Restart puma on staging
+          trigger: manual
+          caches:
+            - bundler
+          script:
+            - echo "This is job for restarting puma"
+            - gem install bundler
+            - bundle install --path vendor/bundle
+            - bundle exec cap staging puma:restart
+            - echo "Finished restarting puma"
+      - step:
+          name: Rollback deployment on staging
+          trigger: manual
+          caches:
+            - bundler
+          script:
+            - echo "This is job for rollback deployment"
+            - gem install bundler
+            - bundle install --path vendor/bundle
+            - bundle exec cap staging deploy:rollback
+            - echo "Finished rollback deployment"
+
+    '{feat/*,feature/*,fix/*}':
+      - parallel:
+        - step:
+            name: Dependency Check
+            caches:
+            - bundler
+            script:
+              - echo "This is job for checking dependencies"
+              - ruby -v
+              - gem install bundler
+              - bundle install --path vendor/bundle
+              - echo "Finished checking Dependencies"
+        - step:
+            name: Rubocop Scan
+            caches:
+            - bundler
+            script:
+              - echo "This is job for checking Rubocop"
+              - apt-get update && apt-get install -y curl
+              - gem install bundler
+              - gem install rubocop
+              - bundle install --path vendor/bundle
+              - rubocop --format json --out rubocop_report.json && exit 0
+              - curl -F file=@rubocop_report.json -F channels=$SLACK_CHANNEL -F "initial_comment=Rubocop report for gcore-accounting-api" -F token=$SLACK_API_TOKEN https://slack.com/api/files.upload
+              - echo "Finished checking Rubocop"
+            artifacts:
+              - rubocop_report.json
+        - step:
+            name: Git security scan
+            script:
+              - echo This job for checking git security
+              - pipe: atlassian/git-secrets-scan:0.5.1
+        - step:
+            name: Brakeman Scan
+            image: ruby:2.6.4
+            script:
+              - echo "This is job for checking security code"
+              - apt-get update && apt-get install -y curl
+              - gem install bundler
+              - gem install brakeman
+              - brakeman --color -o /dev/stdout -o brakeman_report.json && exit 0
+              - curl -F file=@brakeman_report.json -F channels=$SLACK_CHANNEL -F "initial_comment=Brakeman report for gcore-accounting-api" -F token=$SLACK_API_TOKEN https://slack.com/api/files.upload
+              - echo "Finished checking Brakeman"
+            artifacts:
+              - brakeman_report.json
+      - step:
+          name: Deploy to branch Feature/Fix
+          trigger: manual
+          caches:
+            - bundler
+          script:
+            - echo "This is job for deploy to feature or fix branch"
+            - gem install bundler
+            - bundle install --path vendor/bundle
+            - bundle exec cap staging deploy
+            - echo "Finished deploy to specified branch"
+      - step:
+            name: Message to Slack
+            script:
+              - pipe: atlassian/slack-notify:1.1.0
+                variables:
+                  WEBHOOK_URL: $WEBHOOK_URL
+                  MESSAGE: "Succesful deploy $BITBUCKET_REPO_SLUG with branch ($BITBUCKET_BRANCH)"

@@ -1,0 +1,1412 @@
+zZ{
+  "swagger": "2.0",
+  "info": {
+    "title": "API V1",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/v1/accounts/autocomplete": {
+      "get": {
+        "summary": "autocomplete account",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "type": "string",
+            "description": "keyword you want to search"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts": {
+      "get": {
+        "summary": "list accounts",
+        "tags": [
+          "Account"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string",
+            "description": "Search keyword"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "string",
+            "description": "Page you want to navigate"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "type": "string",
+            "description": "The amount of data to be displayed",
+            "default": 10
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "type": "string",
+            "description": "Attribute you want sort by",
+            "enum": [
+              "account_number",
+              "item",
+              "created_at"
+            ]
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "type": "string",
+            "description": "Type of sorting",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "post": {
+        "summary": "create account",
+        "tags": [
+          "Account"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "item": {
+                  "type": "string"
+                },
+                "sub_classification_id": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "sub_classification_id"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "description": "id",
+          "required": true
+        }
+      ],
+      "get": {
+        "summary": "show account",
+        "tags": [
+          "Account"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "delete": {
+        "summary": "delete account",
+        "tags": [
+          "Account"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/classifications/autocomplete": {
+      "get": {
+        "summary": "Autocomplete Classification",
+        "tags": [
+          "Classification"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "type": "string",
+            "description": "keyword you want to search"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/classifications": {
+      "get": {
+        "summary": "List Classifications",
+        "tags": [
+          "Classification"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string",
+            "description": "Search keyword"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "string",
+            "description": "Page you want to navigate"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "type": "string",
+            "description": "The amount of data to be displayed",
+            "default": 10
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "type": "string",
+            "description": "Attribute you want sort by",
+            "enum": [
+              "name",
+              "created_at",
+              "province_id"
+            ]
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "type": "string",
+            "description": "Type of sorting",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "post": {
+        "summary": "create classification",
+        "tags": [
+          "Classification"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "classification",
+            "in": "body",
+            "schema": {
+              "type": "body",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "prefix": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/classifications/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "description": "id",
+          "required": true
+        }
+      ],
+      "get": {
+        "summary": "show classification",
+        "tags": [
+          "Classification"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sub_classification",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "prefix": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "prefix"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "put": {
+        "summary": "update Classification",
+        "tags": [
+          "Classification"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sub_classification",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "prefix": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "prefix"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "delete": {
+        "summary": "delete classification",
+        "tags": [
+          "Classification"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards": {
+      "get": {
+        "summary": "show dashboard",
+        "tags": [
+          "Dashboard"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "begin_date",
+            "in": "query",
+            "type": "string",
+            "description": "Search keyword"
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "type": "string",
+            "description": "Page you want to navigate"
+          },
+          {
+            "name": "disbursement_is_monthly",
+            "in": "query",
+            "type": "boolean",
+            "description": "true if you want a monthly report, false if you want daily report",
+            "default": false
+          },
+          {
+            "name": "prolongation_is_monthly",
+            "in": "query",
+            "type": "boolean",
+            "description": "true if you want a monthly report, false if you want daily report",
+            "default": false
+          },
+          {
+            "name": "installment_is_monthly",
+            "in": "query",
+            "type": "boolean",
+            "description": "true if you want a monthly report, false if you want daily report",
+            "default": false
+          },
+          {
+            "name": "repayment_is_monthly",
+            "in": "query",
+            "type": "boolean",
+            "description": "true if you want a monthly report, false if you want daily report",
+            "default": false
+          },
+          {
+            "name": "income_is_monthly",
+            "in": "query",
+            "type": "boolean",
+            "description": "true if you want a monthly report, false if you want daily report",
+            "default": false
+          },
+          {
+            "name": "dpd_is_monthly",
+            "in": "query",
+            "type": "boolean",
+            "description": "true if you want a monthly report, false if you want daily report",
+            "default": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/journals/autocomplete": {
+      "get": {
+        "summary": "autocomplete petty_cash",
+        "tags": [
+          "Journal"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "type": "string",
+            "description": "Search keyword"
+          },
+          {
+            "name": "exclude",
+            "in": "form_data",
+            "schema": {
+              "type": "array",
+              "collectionFormat": "multi",
+              "items": {
+                "type": "string"
+              }
+            },
+            "allowReserved": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/journals": {
+      "get": {
+        "summary": "list journals",
+        "tags": [
+          "Journal"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string",
+            "description": "Search keyword"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "string",
+            "description": "Page you want to navigate"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "type": "string",
+            "description": "The amount of data to be displayed",
+            "default": 10
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "type": "string",
+            "description": "Attribute you want sort by",
+            "enum": [
+              "account_number",
+              "item",
+              "created_at"
+            ]
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "type": "string",
+            "description": "Type of sorting",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "post": {
+        "summary": "Input Journal Entry",
+        "tags": [
+          "Journal"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "journal",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "example": {
+                "name": "Pindah Buku Bank",
+                "description": "Pindah Buku Bank Ke Kas Operasional",
+                "journal_entries_attributes": [
+                  {
+                    "account_id": 4,
+                    "amount": 70000000,
+                    "transaction_type": "debit",
+                    "description": "Pemindahan Bank Ke Kas Operasional",
+                    "ref_code": ""
+                  },
+                  {
+                    "account_id": 6,
+                    "amount": 70000000,
+                    "transaction_type": "credit",
+                    "description": "Pemasukan Bank Dari Setor Modal",
+                    "ref_code": ""
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/petty_cashes/autocomplete": {
+      "get": {
+        "summary": "autocomplete petty_cash",
+        "tags": [
+          "Petty Cash"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "type": "string",
+            "description": "Search keyword"
+          },
+          {
+            "name": "exclude",
+            "in": "form_data",
+            "schema": {
+              "type": "array",
+              "collectionFormat": "multi",
+              "items": {
+                "type": "string"
+              }
+            },
+            "allowReserved": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/petty_cashes": {
+      "get": {
+        "summary": "list petty_cashes",
+        "tags": [
+          "Petty Cash"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string",
+            "description": "Search keyword"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "string",
+            "description": "Page you want to navigate"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "type": "string",
+            "description": "The amount of data to be displayed",
+            "default": 10
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "type": "string",
+            "description": "Attribute you want sort by",
+            "enum": [
+              "account_number",
+              "item",
+              "created_at"
+            ]
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "type": "string",
+            "description": "Type of sorting",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "post": {
+        "summary": "create petty_cash",
+        "tags": [
+          "Petty Cash"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "petty_cash",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "example": {
+                "petty_cash": {
+                  "name": "Pembelian Pensil",
+                  "description": "Pembelian Pensil 2B",
+                  "petty_cash_entries_attributes": [
+                    {
+                      "account_id": 45,
+                      "amount": 70000000,
+                      "transaction_type": "debit",
+                      "description": "Pembelian Pensil 2B",
+                      "ref_code": ""
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/sub_classifications/autocomplete": {
+      "get": {
+        "summary": "autocomplete sub_classification",
+        "tags": [
+          "SubClassification"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "type": "string",
+            "description": "keyword you want to search"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/sub_classifications/autocomplete/account": {
+      "get": {
+        "summary": "autocomplete sub_classification for account creation",
+        "tags": [
+          "SubClassification"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "type": "string",
+            "description": "keyword you want to search"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/sub_classifications": {
+      "get": {
+        "summary": "list sub_classifications",
+        "tags": [
+          "SubClassification"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string",
+            "description": "Search keyword"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "string",
+            "description": "Page you want to navigate"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "type": "string",
+            "description": "The amount of data to be displayed",
+            "default": 10
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "type": "string",
+            "description": "Attribute you want sort by",
+            "enum": [
+              "name",
+              "created_at",
+              "prefix"
+            ]
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "type": "string",
+            "description": "Type of sorting",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "post": {
+        "summary": "create sub_classification",
+        "tags": [
+          "SubClassification"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sub_classification",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "classification_id": {
+                  "type": "integer"
+                },
+                "parent_id": {
+                  "type": "integer"
+                }
+              },
+              "required": "name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/sub_classifications/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "description": "id",
+          "required": true
+        }
+      ],
+      "get": {
+        "summary": "show sub_classification",
+        "tags": [
+          "SubClassification"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "patch": {
+        "summary": "update sub_classification",
+        "tags": [
+          "SubClassification"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sub_classification",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "classification_id": {
+                  "type": "integer"
+                },
+                "parent_id": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "province_id"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "delete": {
+        "summary": "delete sub_classification",
+        "tags": [
+          "SubClassification"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/working_capitals/status": {
+      "get": {
+        "summary": "status working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "type": "string",
+            "description": "Page you want to navigate"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "type": "string",
+            "description": "The amount of data to be displayed",
+            "default": 10
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "type": "string",
+            "description": "Attribute you want sort by",
+            "enum": [
+              "name",
+              "created_at",
+              "province_id"
+            ]
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "type": "string",
+            "description": "Type of sorting",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/working_capitals/approvals": {
+      "get": {
+        "summary": "List Need Approval working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "type": "string",
+            "description": "Page you want to navigate"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "type": "string",
+            "description": "The amount of data to be displayed",
+            "default": 10
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "type": "string",
+            "description": "Attribute you want sort by",
+            "enum": [
+              "name",
+              "created_at",
+              "province_id"
+            ]
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "type": "string",
+            "description": "Type of sorting",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/working_capitals/approvals/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "description": "id",
+          "required": true
+        }
+      ],
+      "get": {
+        "summary": "Show Approval working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/working_capitals/histories": {
+      "get": {
+        "summary": "List working_capital histories",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/working_capitals/{id}/publish": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "description": "id",
+          "required": true
+        }
+      ],
+      "put": {
+        "summary": "publish working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/working_capitals/{id}/approve": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "description": "id",
+          "required": true
+        }
+      ],
+      "put": {
+        "summary": "approve working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/working_capitals/{id}/reject": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "description": "id",
+          "required": true
+        }
+      ],
+      "put": {
+        "summary": "reject working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/working_capitals": {
+      "post": {
+        "summary": "create working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "working_capital",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "integer"
+                },
+                "attachment": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "amount",
+                "attachment"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    },
+    "/api/v1/working_capitals/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "string",
+          "description": "id",
+          "required": true
+        }
+      ],
+      "get": {
+        "summary": "show working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "patch": {
+        "summary": "update working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "working_capital",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "integer"
+                },
+                "attachment": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "amount",
+                "attachment"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "put": {
+        "summary": "update working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "working_capital",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "integer"
+                },
+                "attachment": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "amount",
+                "attachment"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      },
+      "delete": {
+        "summary": "delete working_capital",
+        "tags": [
+          "Working Capital"
+        ],
+        "security": [
+          {
+            "Bearer": {
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "working_capital",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "integer"
+                },
+                "attachment": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "amount",
+                "attachment"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful"
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "{defaultHost}",
+      "variables": {
+        "defaultHost": {
+          "default": "http://localhost:3003"
+        }
+      }
+    }
+  ],
+  "securityDefinitions": {
+    "Bearer": {
+      "description": "...",
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  }
+}

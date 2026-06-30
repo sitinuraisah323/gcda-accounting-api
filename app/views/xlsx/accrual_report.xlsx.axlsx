@@ -1,0 +1,70 @@
+wb = xlsx_package.workbook
+
+money_style = wb.styles.add_style format_code: '[$Rp-421] #,##0;[RED]-[$Rp-421] #,##0', :sz => 10,
+                                  :alignment => { :horizontal => :right, :vertical => :center, :wrap_text => true}
+item_style = wb.styles.add_style :sz => 10,  :font_name => 'Arial',
+                                 :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true}
+date_style = wb.styles.add_style format_code: 'DD/MMM/YYYY', :sz => 10, :font_name => 'Courier',
+                                 :alignment => { :horizontal => :left, :vertical => :center, :wrap_text => true}
+
+wb.styles do |style|
+  project_heading = style.add_style(b: true, sz: 14)
+  heading = style.add_style(b: true)
+
+  wb.add_worksheet(name: "Pendapatan YMHD") do |sheet|
+    # Add a title row
+    sheet.add_row ["Pendapatan YMHD"], style: project_heading
+    # Add the date this was downloaded
+    sheet.add_row ["Downloaded at", Time.now.strftime("%b %-d, %Y")]
+    # Add a blank row
+    sheet.add_row []
+    # Add a Saldo Awal
+    # Add a blank row
+    sheet.add_row []
+    # Create the header row
+    sheet.add_row [
+                    "No ref",
+                    "Date",
+                    "Debit",
+                    "Credit",
+                    "Description",
+                  ], style: heading
+
+    # Create entries for each ledgers
+    @ledgers.each_with_index do |ledger_item, index|
+
+      debit = ledger_item.transaction_type == 'debit' ? ledger_item.amount : 0
+      credit = ledger_item.transaction_type == 'credit' ? ledger_item.amount : 0
+
+      sheet.add_row [
+                      ledger_item.ref_code || '-',
+                      ledger_item.try(:created_at),
+                      debit,
+                      credit,
+                      ledger_item.try(:description)
+                    ], style: [
+        item_style,
+        date_style,
+        money_style,
+        money_style,
+        money_style,
+        item_style
+      ]
+    end
+    sheet.add_row []
+    sheet.add_row [
+                    "",
+                    "Jumlah",
+                    @ledgers.debit.sum(:amount),
+                    @ledgers.credit.sum(:amount),
+                    "",
+                  ], style: [item_style, item_style, money_style, money_style, item_style]
+    sheet.add_row [
+                    "",
+                    "Saldo",
+                    @ledgers.debit.sum(:amount),
+                    @ledgers.credit.sum(:amount),
+                    "",
+                  ], style: [item_style, item_style, money_style, money_style, item_style]
+  end
+end
